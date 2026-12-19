@@ -1,6 +1,8 @@
-```javascript
 const backgroundVideo = document.getElementById("backgroundVideo");
 const backgroundMusic = document.getElementById("backgroundMusic");
+const audioToggle = document.getElementById("audioToggle");
+const audioIcon = document.getElementById("audioIcon");
+const audioLabel = document.getElementById("audioLabel");
 const letter = document.getElementById("letter");
 const letterWrap = document.getElementById("letterWrap");
 const hint = document.querySelector(".hint");
@@ -17,50 +19,87 @@ if (
 }
 
 // ======================================
-// 2. ФОНОВАЯ МУЗЫКА
+// 2. ФОНОВАЯ МУЗЫКА (ТЕЛЕФОН + ПК)
 // ======================================
 
 if (backgroundMusic) {
-
-    // Громкость музыки
     backgroundMusic.volume = 0.5;
-
-    // Повторное воспроизведение
     backgroundMusic.loop = true;
 
-    // Запуск музыки
-    function startMusic() {
+    let userMuted = false;
 
-        if (!backgroundMusic.paused) return;
+    function syncAudioUI(isPlaying) {
+        if (!audioToggle || !audioIcon || !audioLabel) return;
+        audioToggle.setAttribute("aria-pressed", String(isPlaying));
+        audioIcon.textContent = isPlaying ? "🔊" : "🔇";
+        audioLabel.textContent = isPlaying ? "Вкл" : "Звук";
+    }
+
+    const unlockOptions = { capture: true, passive: true };
+
+    function removeUnlockListeners() {
+        document.removeEventListener("pointerdown", startMusic, unlockOptions);
+        document.removeEventListener("touchstart", startMusic, unlockOptions);
+        document.removeEventListener("touchend", startMusic, unlockOptions);
+        document.removeEventListener("click", startMusic, { capture: true });
+        document.removeEventListener("keydown", startMusic, { capture: true });
+    }
+
+    function startMusic() {
+        if (userMuted) return;
+        if (!backgroundMusic.paused) {
+            syncAudioUI(true);
+            removeUnlockListeners();
+            return;
+        }
 
         backgroundMusic.play()
             .then(() => {
-
-                // Убираем обработчики после успешного запуска
-                document.removeEventListener("click", startMusic);
-                document.removeEventListener("touchstart", startMusic);
-                document.removeEventListener("keydown", startMusic);
-
-                console.log("Музыка успешно запущена.");
-
+                syncAudioUI(true);
+                removeUnlockListeners();
             })
             .catch(() => {
-
-                console.log(
-                    "Браузер заблокировал автозапуск. Ожидание действия пользователя."
-                );
-
+                syncAudioUI(false);
             });
     }
 
-    // Пробуем включить музыку сразу при открытии сайта
+    // Попытка автозапуска при открытии страницы
     startMusic();
 
-    // Если браузер запретил автозапуск,
-    // ждём первого взаимодействия с сайтом
-    document.addEventListener("click", startMusic);
-    document.addEventListener("touchstart", startMusic);
-    document.addEventListener("keydown", startMusic);
+    // Первый тап, клик или клавиша запускают музыку
+    document.addEventListener("pointerdown", startMusic, unlockOptions);
+    document.addEventListener("touchstart", startMusic, unlockOptions);
+    document.addEventListener("touchend", startMusic, unlockOptions);
+    document.addEventListener("click", startMusic, { capture: true });
+    document.addEventListener("keydown", startMusic, { capture: true });
+
+    // Кнопка ручного включения/выключения
+    if (audioToggle) {
+        audioToggle.addEventListener("click", (event) => {
+            event.stopPropagation();
+
+            if (backgroundMusic.paused) {
+                userMuted = false;
+                startMusic();
+            } else {
+                userMuted = true;
+                backgroundMusic.pause();
+                syncAudioUI(false);
+            }
+        });
+    }
+
+    // Синхронизация при возврате на вкладку
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && !userMuted && backgroundMusic.paused) {
+            startMusic();
+        } else {
+            syncAudioUI(!backgroundMusic.paused);
+        }
+    });
+
+    backgroundMusic.addEventListener("play", () => syncAudioUI(true));
+    backgroundMusic.addEventListener("pause", () => syncAudioUI(false));
 }
 
 // ======================================
@@ -68,7 +107,6 @@ if (backgroundMusic) {
 // ======================================
 
 function updateLetterLight(event) {
-
     // На телефонах эффект мыши не нужен
     if (window.matchMedia("(pointer: coarse)").matches) return;
 
@@ -93,7 +131,6 @@ function updateLetterLight(event) {
 
 // Возвращение письма в исходное положение
 function resetLetterLight() {
-
     if (!letter) return;
 
     letter.style.transform = "";
@@ -101,11 +138,8 @@ function resetLetterLight() {
 
 // Подключение эффектов
 if (letterWrap && letter) {
-
     letterWrap.addEventListener("mousemove", updateLetterLight);
-
     letterWrap.addEventListener("mouseleave", resetLetterLight);
-
 }
 
 // ======================================
@@ -113,12 +147,7 @@ if (letterWrap && letter) {
 // ======================================
 
 if (hint) {
-
     window.setTimeout(() => {
-
         hint.style.opacity = "0";
-
     }, 8500);
-
 }
-```
