@@ -45,21 +45,19 @@ if (backgroundMusic) {
                 removeUnlockListeners();
             })
             .catch(() => {
-                // Ждём первого касания или клика пользователя
+                // Browser blocked autoplay until first gesture
             });
     }
 
-    // Гарантированный повтор по окончании трека (в дополнение к loop)
     backgroundMusic.addEventListener("ended", () => {
         backgroundMusic.currentTime = 0;
         startMusic();
     });
 
-    // Попытка автозапуска при входе на сайт
     window.addEventListener("DOMContentLoaded", startMusic);
+    window.addEventListener("load", startMusic);
     startMusic();
 
-    // Запуск при первом действии на телефоне или ПК
     document.addEventListener("pointerdown", startMusic, unlockOptions);
     document.addEventListener("touchstart", startMusic, unlockOptions);
     document.addEventListener("touchend", startMusic, unlockOptions);
@@ -67,7 +65,6 @@ if (backgroundMusic) {
     document.addEventListener("keydown", startMusic, { capture: true });
     window.addEventListener("scroll", startMusic, unlockOptions);
 
-    // Продолжение при возврате во вкладку
     document.addEventListener("visibilitychange", () => {
         if (!document.hidden && backgroundMusic.paused) {
             startMusic();
