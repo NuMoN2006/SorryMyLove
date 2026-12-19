@@ -19,37 +19,6 @@
 
     <!-- Подключение CSS -->
     <link rel="stylesheet" href="styles.css">
-
-    <style>
-        .audio-toggle {
-            position: fixed;
-            top: calc(14px + env(safe-area-inset-top));
-            right: calc(14px + env(safe-area-inset-right));
-            z-index: 50;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 12px;
-            border: 1px solid rgba(255, 255, 255, 0.24);
-            border-radius: 999px;
-            background: rgba(9, 13, 24, 0.72);
-            color: #f3efe6;
-            font-family: "Cormorant Garamond", serif;
-            font-size: 14px;
-            line-height: 1;
-            letter-spacing: 0.02em;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            -webkit-tap-highlight-color: transparent;
-            cursor: pointer;
-            transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
-        }
-
-        .audio-toggle:active {
-            transform: scale(0.96);
-            background: rgba(20, 28, 48, 0.9);
-        }
-    </style>
 </head>
 
 <body>
@@ -73,18 +42,6 @@
                 type="video/mp4"
             >
         </video>
-
-        <!-- Кнопка управления звуком -->
-        <button
-            type="button"
-            class="audio-toggle"
-            id="audioToggle"
-            aria-pressed="false"
-            aria-label="Включить или выключить музыку"
-        >
-            <span id="audioIcon" aria-hidden="true">🔇</span>
-            <span id="audioLabel">Звук</span>
-        </button>
 
         <!-- Романтическое письмо -->
         <main class="content">
@@ -123,96 +80,6 @@
 
     <!-- Подключение JavaScript -->
     <script src="script.js"></script>
-
-    <!-- Управление фоновой музыкой (оптимизировано для телефона) -->
-    <script>
-        (function () {
-            const backgroundMusic = document.getElementById("backgroundMusic");
-            const audioToggle = document.getElementById("audioToggle");
-            const audioIcon = document.getElementById("audioIcon");
-            const audioLabel = document.getElementById("audioLabel");
-
-            if (!backgroundMusic) return;
-
-            backgroundMusic.volume = 0.5;
-            let userMuted = false;
-
-            function syncAudioButton(isPlaying) {
-                if (!audioToggle || !audioIcon || !audioLabel) return;
-                audioToggle.setAttribute("aria-pressed", String(isPlaying));
-                audioIcon.textContent = isPlaying ? "🔊" : "🔇";
-                audioLabel.textContent = isPlaying ? "Вкл" : "Звук";
-            }
-
-            function removeUnlockListeners() {
-                document.removeEventListener("pointerdown", unlockMusic, true);
-                document.removeEventListener("touchstart", unlockMusic, true);
-                document.removeEventListener("touchend", unlockMusic, true);
-                document.removeEventListener("keydown", unlockMusic, true);
-            }
-
-            function tryPlayMusic() {
-                if (userMuted) return Promise.resolve(false);
-
-                return backgroundMusic.play()
-                    .then(() => {
-                        syncAudioButton(true);
-                        removeUnlockListeners();
-                        return true;
-                    })
-                    .catch(() => {
-                        syncAudioButton(false);
-                        return false;
-                    });
-            }
-
-            function unlockMusic() {
-                if (!userMuted && backgroundMusic.paused) {
-                    tryPlayMusic();
-                }
-            }
-
-            // Попытка автозапуска при открытии
-            window.addEventListener("DOMContentLoaded", () => {
-                tryPlayMusic();
-            });
-            tryPlayMusic();
-
-            // На телефоне надёжнее всего срабатывают touchstart/touchend и pointerdown
-            document.addEventListener("pointerdown", unlockMusic, { capture: true, passive: true });
-            document.addEventListener("touchstart", unlockMusic, { capture: true, passive: true });
-            document.addEventListener("touchend", unlockMusic, { capture: true, passive: true });
-            document.addEventListener("keydown", unlockMusic, { capture: true });
-
-            // Синхронизация кнопки при возврате в браузер
-            document.addEventListener("visibilitychange", () => {
-                if (!document.hidden && !userMuted && backgroundMusic.paused) {
-                    tryPlayMusic();
-                } else {
-                    syncAudioButton(!backgroundMusic.paused);
-                }
-            });
-
-            // Ручное переключение кнопкой
-            if (audioToggle) {
-                audioToggle.addEventListener("click", (event) => {
-                    event.stopPropagation();
-
-                    if (backgroundMusic.paused) {
-                        userMuted = false;
-                        tryPlayMusic();
-                    } else {
-                        userMuted = true;
-                        backgroundMusic.pause();
-                        syncAudioButton(false);
-                    }
-                });
-            }
-
-            backgroundMusic.addEventListener("play", () => syncAudioButton(true));
-            backgroundMusic.addEventListener("pause", () => syncAudioButton(false));
-        })();
-    </script>
 
 </body>
 </html>
