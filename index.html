@@ -1,92 +1,108 @@
-<!doctype html>
+```html
+<!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#090d18" />
-    <meta name="description" content="Старинное письмо с искренними извинениями." />
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090d18">
+    <meta name="description" content="Романтическое письмо от Numon Ishmatov.">
 
     <title>Письмо в лунную ночь</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Романтические шрифты -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Cormorant+Garamond:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Cormorant+Garamond:wght@400;500;600&display=swap"
+        rel="stylesheet"
+    >
 
-    <link rel="stylesheet" href="styles.css" />
-  </head>
+    <!-- Подключение CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
 
-  <body>
+<body>
+
     <div class="scene" id="scene">
 
-      <!-- Фоновое видео -->
-      <video
-        class="background-video"
-        id="backgroundVideo"
-        autoplay
-        muted
-        loop
-        playsinline
-        preload="auto"
-        aria-hidden="true"
-      >
-        <source
-          src="vidssave.com Relax music - video-full-night-moon-behind-hanging-fir-tree 1080P.mp4"
-          type="video/mp4"
-        />
-      </video>
+        <!-- Фоновое видео -->
+        <video
+            class="background-video"
+            id="backgroundVideo"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="auto"
+            aria-hidden="true"
+        >
+            <source
+                src="vidssave.com Relax music - video-full-night-moon-behind-hanging-fir-tree 1080P.mp4"
+                type="video/mp4"
+            >
+        </video>
 
-      <!-- Романтическое письмо -->
-      <main class="content">
-        <article class="letter-wrap" id="letterWrap">
-          <img
-            class="letter"
-            id="letter"
-            src="Firefly_creative_upsampler_v1.png"
-            alt="Старинное романтическое письмо"
-          />
-        </article>
-      </main>
+        <!-- Романтическое письмо -->
+        <main class="content">
 
-      <!-- Фоновая музыка -->
-      <audio
-        id="backgroundMusic"
-        src="Farhad- ze yade man nemiravad   Hooman Khoshnoodi.mp3"
-        autoplay
-        loop
-        preload="auto"
-      ></audio>
+            <article class="letter-wrap" id="letterWrap">
 
-      <!-- Подсказка -->
-      <p class="hint">Наведите курсор на письмо</p>
+                <img
+                    class="letter"
+                    id="letter"
+                    src="Firefly_creative_upsampler_v1.png"
+                    alt="Старинное романтическое письмо"
+                >
+
+            </article>
+
+        </main>
+
+        <!-- Фоновая музыка -->
+        <audio
+            id="backgroundMusic"
+            autoplay
+            loop
+            preload="auto"
+        >
+            <source
+                src="Farhad- ze yade man nemiravad   Hooman Khoshnoodi.mp3"
+                type="audio/mpeg"
+            >
+        </audio>
+
+        <!-- Подсказка -->
+        <p class="hint">Наведите курсор на письмо</p>
 
     </div>
 
+    <!-- Подключение JavaScript -->
     <script src="script.js"></script>
 
-    <!-- Запуск музыки -->
+    <!-- Управление фоновой музыкой -->
     <script>
-      const backgroundMusic = document.getElementById("backgroundMusic");
+        const backgroundMusic = document.getElementById("backgroundMusic");
 
-      backgroundMusic.volume = 0.5;
+        // Громкость музыки
+        backgroundMusic.volume = 0.5;
 
-      function playBackgroundMusic() {
-        backgroundMusic.play().catch((error) => {
-          console.log("Ожидание разрешения браузера на воспроизведение музыки.");
-        });
-      }
+        // Попытка запустить музыку при открытии сайта
+        function startBackgroundMusic() {
+            backgroundMusic.play().catch(() => {
+                console.log("Ожидание разрешения браузера на воспроизведение музыки.");
+            });
+        }
 
-      // Пробуем включить музыку сразу при открытии сайта
-      playBackgroundMusic();
+        startBackgroundMusic();
 
-      // Если браузер заблокировал автозапуск,
-      // запускаем музыку после первого взаимодействия
-      document.addEventListener("click", playBackgroundMusic, { once: true });
-      document.addEventListener("touchstart", playBackgroundMusic, { once: true });
+        // Повторная попытка после первого взаимодействия
+        document.addEventListener("click", startBackgroundMusic);
+        document.addEventListener("touchstart", startBackgroundMusic);
+        document.addEventListener("keydown", startBackgroundMusic);
+
     </script>
 
-  </body>
+</body>
 </html>
+```
