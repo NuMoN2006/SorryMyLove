@@ -1,76 +1,124 @@
+```javascript
 const backgroundVideo = document.getElementById("backgroundVideo");
 const backgroundMusic = document.getElementById("backgroundMusic");
 const letter = document.getElementById("letter");
 const letterWrap = document.getElementById("letterWrap");
 const hint = document.querySelector(".hint");
 
-// Настройки видео
+// ======================================
+// 1. НАСТРОЙКИ ФОНОВОГО ВИДЕО
+// ======================================
+
 if (
-  backgroundVideo &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    backgroundVideo &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
 ) {
-  backgroundVideo.pause();
+    backgroundVideo.pause();
 }
 
-// Настройки музыки
+// ======================================
+// 2. ФОНОВАЯ МУЗЫКА
+// ======================================
+
 if (backgroundMusic) {
-  backgroundMusic.volume = 0.5;
 
-  // Пробуем запустить музыку автоматически
-  function startMusic() {
-    backgroundMusic.play()
-      .then(() => {
-        // Музыка успешно запущена
-        document.removeEventListener("click", startMusic);
-        document.removeEventListener("touchstart", startMusic);
-        document.removeEventListener("keydown", startMusic);
-      })
-      .catch((error) => {
-        console.log("Браузер пока не разрешил запуск музыки.", error);
-      });
-  }
+    // Громкость музыки
+    backgroundMusic.volume = 0.5;
 
-  // Попытка запуска при открытии сайта
-  startMusic();
+    // Повторное воспроизведение
+    backgroundMusic.loop = true;
 
-  // Если автозапуск заблокирован, ждём первого действия пользователя
-  document.addEventListener("click", startMusic);
-  document.addEventListener("touchstart", startMusic);
-  document.addEventListener("keydown", startMusic);
+    // Запуск музыки
+    function startMusic() {
+
+        if (!backgroundMusic.paused) return;
+
+        backgroundMusic.play()
+            .then(() => {
+
+                // Убираем обработчики после успешного запуска
+                document.removeEventListener("click", startMusic);
+                document.removeEventListener("touchstart", startMusic);
+                document.removeEventListener("keydown", startMusic);
+
+                console.log("Музыка успешно запущена.");
+
+            })
+            .catch(() => {
+
+                console.log(
+                    "Браузер заблокировал автозапуск. Ожидание действия пользователя."
+                );
+
+            });
+    }
+
+    // Пробуем включить музыку сразу при открытии сайта
+    startMusic();
+
+    // Если браузер запретил автозапуск,
+    // ждём первого взаимодействия с сайтом
+    document.addEventListener("click", startMusic);
+    document.addEventListener("touchstart", startMusic);
+    document.addEventListener("keydown", startMusic);
 }
 
-// Эффект освещения и наклона письма
+// ======================================
+// 3. ЭФФЕКТ НАКЛОНА РОМАНТИЧЕСКОГО ПИСЬМА
+// ======================================
+
 function updateLetterLight(event) {
-  if (window.matchMedia("(pointer: coarse)").matches) return;
 
-  const rect = letter.getBoundingClientRect();
+    // На телефонах эффект мыши не нужен
+    if (window.matchMedia("(pointer: coarse)").matches) return;
 
-  const x = ((event.clientX - rect.left) / rect.width) * 100;
-  const y = ((event.clientY - rect.top) / rect.height) * 100;
+    if (!letter) return;
 
-  const tiltX = (50 - y) * 0.035;
-  const tiltY = (x - 50) * 0.035;
+    const rect = letter.getBoundingClientRect();
 
-  letter.style.transform = `rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+    const x = ((event.clientX - rect.left) / rect.width) * 100;
+    const y = ((event.clientY - rect.top) / rect.height) * 100;
 
-  letter.style.setProperty("--cursor-x", `${x}%`);
-  letter.style.setProperty("--cursor-y", `${y}%`);
+    const tiltX = (50 - y) * 0.035;
+    const tiltY = (x - 50) * 0.035;
+
+    // Небольшой наклон письма
+    letter.style.transform =
+        `rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+
+    // Положение светового эффекта
+    letter.style.setProperty("--cursor-x", `${x}%`);
+    letter.style.setProperty("--cursor-y", `${y}%`);
 }
 
 // Возвращение письма в исходное положение
 function resetLetterLight() {
-  letter.style.transform = "";
+
+    if (!letter) return;
+
+    letter.style.transform = "";
 }
 
-// Управление эффектами письма
+// Подключение эффектов
 if (letterWrap && letter) {
-  letterWrap.addEventListener("mousemove", updateLetterLight);
-  letterWrap.addEventListener("mouseleave", resetLetterLight);
+
+    letterWrap.addEventListener("mousemove", updateLetterLight);
+
+    letterWrap.addEventListener("mouseleave", resetLetterLight);
+
 }
 
-// Скрытие подсказки через 8,5 секунд
+// ======================================
+// 4. ИСЧЕЗНОВЕНИЕ ПОДСКАЗКИ
+// ======================================
+
 if (hint) {
-  window.setTimeout(() => {
-    hint.style.opacity = "0";
-  }, 8500);
+
+    window.setTimeout(() => {
+
+        hint.style.opacity = "0";
+
+    }, 8500);
+
 }
+```
