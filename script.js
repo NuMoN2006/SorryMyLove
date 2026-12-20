@@ -6,6 +6,8 @@ const letter = document.getElementById("letter");
 const letterWrap = document.getElementById("letterWrap");
 const hint = document.getElementById("hint");
 
+const TRACK_ENDPOINT = "https://mylove-telegram.numon-ishmatov2006.workers.dev/api/opened";
+
 let isOpened = false;
 
 if (
@@ -29,11 +31,32 @@ function playMusicImmediately() {
     }
 }
 
+function notifyOpened() {
+    const params = new URLSearchParams(window.location.search);
+    const recipient = (params.get("to") || "unknown").trim().slice(0, 40);
+
+    const payload = JSON.stringify({
+        recipient,
+        openedAt: new Date().toISOString(),
+        page: window.location.pathname || "/",
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "",
+        platform: navigator.platform || ""
+    });
+
+    fetch(TRACK_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+        keepalive: true
+    }).catch(() => {});
+}
+
 function openLetter() {
     if (isOpened) return;
     isOpened = true;
 
     playMusicImmediately();
+    notifyOpened();
 
     if (hint) {
         hint.style.opacity = "0";
