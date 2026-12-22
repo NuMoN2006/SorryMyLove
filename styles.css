@@ -49,6 +49,23 @@ button {
   filter: brightness(0.74) saturate(0.92) contrast(1.08);
 }
 
+/* Звёздочки и искры на фоне */
+.ambient-sparkles {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sparkle-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3d1 0%, rgba(216, 174, 99, 0.4) 55%, transparent 100%);
+  opacity: 0;
+  animation: sparkle-twinkle var(--s-dur, 4s) ease-in-out var(--s-delay, 0s) infinite;
+}
+
 .content {
   position: relative;
   z-index: 3;
@@ -67,7 +84,355 @@ button {
 }
 
 /* ======================================
-   ЗАКРЫТОЕ ПИСЬМО С ПЕЧАТЬЮ ПО ЦЕНТРУ
+   САНҶИШИ АВВАЛ (ҶИМ КЕРРИ)
+   ====================================== */
+
+.captcha-card {
+  position: relative;
+  overflow: hidden;
+  width: min(440px, 92vw);
+  padding: 26px 24px;
+  border-radius: 14px;
+  text-align: center;
+  color: var(--paper-light);
+  background: rgba(11, 16, 30, 0.82);
+  border: 1px solid rgba(216, 174, 99, 0.45);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.78);
+  animation: card-enter 0.85s cubic-bezier(0.22, 0.8, 0.25, 1) both, card-breathe 5s ease-in-out 1s infinite;
+  transition: opacity 0.55s ease, transform 0.6s ease;
+}
+
+.captcha-card::before {
+  content: "";
+  position: absolute;
+  inset: -120% -60%;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    rgba(255, 232, 190, 0.09) 50%,
+    transparent 58%
+  );
+  animation: sheen-sweep 6.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.captcha-card.is-hiding {
+  opacity: 0;
+  transform: scale(0.93) translateY(18px);
+  pointer-events: none;
+}
+
+.captcha-card.is-gone {
+  display: none;
+}
+
+.captcha-card.is-error {
+  animation: shake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  border-color: rgba(255, 107, 120, 0.95);
+  box-shadow: 0 0 34px rgba(195, 59, 68, 0.45);
+}
+
+.captcha-card.is-boosted {
+  animation: card-boost 0.65s cubic-bezier(0.22, 0.9, 0.26, 1) both;
+  border-color: rgba(255, 220, 155, 0.9);
+}
+
+.captcha-frame {
+  position: relative;
+  width: min(240px, 70vw);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto 14px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(246, 220, 178, 0.38);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+}
+
+.captcha-gif {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(216, 174, 99, 0.9), transparent);
+  box-shadow: 0 0 14px rgba(216, 174, 99, 0.85);
+  animation: scan-move 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.frame-corners {
+  position: absolute;
+  inset: 8px;
+  border-radius: 8px;
+  border: 1px dashed rgba(255, 230, 185, 0.28);
+  pointer-events: none;
+  animation: corners-pulse 3s ease-in-out infinite;
+}
+
+.captcha-badge {
+  position: relative;
+  margin: 0 0 8px;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  animation: pulse-glow 2.4s ease-in-out infinite;
+}
+
+.captcha-title {
+  position: relative;
+  margin: 0 0 18px;
+  font-size: clamp(1.32rem, 3.2vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.28;
+}
+
+.captcha-form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.captcha-input {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(216, 174, 99, 0.38);
+  background: rgba(5, 8, 18, 0.72);
+  color: var(--paper-light);
+  font: inherit;
+  font-size: 1.15rem;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.captcha-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(216, 174, 99, 0.22);
+  transform: scale(1.01);
+}
+
+.captcha-btn {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #c33b44, #711e24);
+  color: #fff4df;
+  font-size: 1.15rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(113, 30, 36, 0.45);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.captcha-btn:hover {
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+}
+
+.captcha-btn:active {
+  transform: scale(0.97);
+}
+
+.captcha-feedback {
+  position: relative;
+  min-height: 1.5em;
+  margin: 14px 0 0;
+  font-size: 1.06rem;
+  color: #ff7b82;
+}
+
+/* ======================================
+   РАВЗАНАИ "ЯК КАЛИМА НАМЕРАСАД"
+   ====================================== */
+
+.almost-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 8, 18, 0.75);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.almost-modal.is-hidden {
+  display: none;
+}
+
+.almost-modal.is-visible {
+  display: grid;
+  opacity: 1;
+}
+
+.almost-box {
+  width: min(410px, 92vw);
+  padding: 28px 24px;
+  border-radius: 14px;
+  text-align: center;
+  color: var(--paper-light);
+  background: linear-gradient(160deg, rgba(20, 26, 46, 0.96), rgba(9, 13, 24, 0.98));
+  border: 1px solid rgba(216, 174, 99, 0.6);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), 0 0 36px rgba(216, 174, 99, 0.2);
+  animation: modal-pop 0.42s cubic-bezier(0.22, 0.85, 0.28, 1) both;
+}
+
+.almost-gif-wrap {
+  width: min(210px, 64vw);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto 14px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(246, 220, 178, 0.48);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65), 0 0 22px rgba(216, 174, 99, 0.28);
+  animation: almost-bounce 1.2s ease-in-out infinite;
+}
+
+.almost-gif {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.almost-title {
+  margin: 0 0 10px;
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: #ffe8c8;
+}
+
+.almost-text {
+  margin: 0 0 20px;
+  font-size: 1.12rem;
+  line-height: 1.45;
+  color: rgba(234, 215, 180, 0.92);
+}
+
+.almost-btn {
+  padding: 11px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #d8ae63, #9e732c);
+  color: #140d06;
+  font-weight: 600;
+  font-size: 1.08rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.almost-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+/* ======================================
+   ОВЕРЛЕЙ "МАН ҲАМ ТУРО ДӮСТ МЕДОРАМ"
+   ====================================== */
+
+.love-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at center, rgba(5, 8, 18, 0.55), rgba(5, 8, 18, 0.85));
+  transition: opacity 0.6s ease;
+}
+
+.love-overlay.is-hidden {
+  display: none;
+}
+
+.love-overlay.is-visible {
+  display: grid;
+  opacity: 1;
+}
+
+.love-card {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  max-width: min(440px, 92vw);
+  padding: 22px;
+  border-radius: 14px;
+  background: rgba(11, 16, 30, 0.88);
+  border: 1px solid rgba(216, 174, 99, 0.55);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), 0 0 48px rgba(195, 59, 68, 0.35);
+  animation: love-pop 0.9s cubic-bezier(0.22, 0.76, 0.22, 1) both;
+}
+
+.love-halo {
+  position: absolute;
+  inset: -16px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 224, 178, 0.35);
+  animation: halo-pulse 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.love-gif {
+  display: block;
+  width: min(290px, 76vw);
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid rgba(246, 220, 178, 0.35);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+}
+
+.love-text {
+  margin: 0;
+  text-align: center;
+  font-family: "Caveat", cursive;
+  font-size: clamp(2rem, 6.2vw, 3.2rem);
+  line-height: 1.15;
+  color: #ffe8c8;
+  text-shadow:
+    0 0 20px rgba(195, 59, 68, 0.75),
+    0 3px 14px rgba(0, 0, 0, 0.9);
+}
+
+.love-emoji {
+  display: inline-block;
+  animation: emoji-bounce 1.4s ease-in-out infinite;
+}
+
+.hearts-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.floating-heart {
+  position: absolute;
+  bottom: -40px;
+  font-size: clamp(1.4rem, 3vw, 2.4rem);
+  color: #ff6b78;
+  opacity: 0;
+  animation: float-up var(--dur, 2.6s) ease-out forwards;
+}
+
+/* ======================================
+   НОМАИ БАСТА БО МӮҲР
    ====================================== */
 
 .sealed-letter {
@@ -201,7 +566,7 @@ button {
 }
 
 /* ======================================
-   ОТКРЫТОЕ ФОТО ПИСЬМА
+   АКСИ КУШОДАШУДАИ НОМА
    ====================================== */
 
 .letter-wrap {
@@ -245,6 +610,88 @@ button {
   letter-spacing: 0.11em;
   pointer-events: none;
   transition: opacity 0.7s ease;
+}
+
+@keyframes sparkle-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.4); }
+  50% { opacity: 0.85; transform: scale(1.2); }
+}
+
+@keyframes card-enter {
+  from { opacity: 0; transform: translateY(28px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes card-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes card-boost {
+  0% { transform: scale(0.97); }
+  50% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+@keyframes sheen-sweep {
+  0%, 65%, 100% { transform: translateX(-60%) translateY(-20%); opacity: 0; }
+  30% { transform: translateX(60%) translateY(20%); opacity: 1; }
+}
+
+@keyframes corners-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.35; }
+  50% { transform: scale(1.02); opacity: 0.8; }
+}
+
+@keyframes halo-pulse {
+  0%, 100% { transform: scale(0.98); opacity: 0.35; }
+  50% { transform: scale(1.03); opacity: 0.85; }
+}
+
+@keyframes modal-pop {
+  from { opacity: 0; transform: scale(0.84) translateY(14px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes almost-bounce {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.04) rotate(-1.8deg); }
+}
+
+@keyframes scan-move {
+  0% { top: 0; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.82; }
+  50% { opacity: 1; }
+}
+
+@keyframes shake {
+  10%, 90% { transform: translateX(-6px); }
+  20%, 80% { transform: translateX(8px); }
+  30%, 50%, 70% { transform: translateX(-8px); }
+  40%, 60% { transform: translateX(8px); }
+}
+
+@keyframes love-pop {
+  0% { opacity: 0; transform: scale(0.72) translateY(18px); }
+  60% { opacity: 1; transform: scale(1.06) translateY(0); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes emoji-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.12); }
+}
+
+@keyframes float-up {
+  0% { opacity: 0; transform: translateY(0) scale(0.6); }
+  15% { opacity: 0.95; }
+  100% { opacity: 0; transform: translateY(-85vh) scale(1.25) rotate(18deg); }
 }
 
 @keyframes arrive {
