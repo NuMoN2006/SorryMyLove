@@ -6,9 +6,59 @@ const letter = document.getElementById("letter");
 const letterWrap = document.getElementById("letterWrap");
 const hint = document.getElementById("hint");
 
-const TRACK_ENDPOINT = "https://mylove-telegram.numon-ishmatov2006.workers.dev/api/opened";
+const ambientSparkles = document.getElementById("ambientSparkles");
+const jimGif = document.getElementById("jimGif");
+const soCloseGif = document.getElementById("soCloseGif");
+const captchaCard = document.getElementById("captchaCard");
+const captchaTitle = document.getElementById("captchaTitle");
+const captchaForm = document.getElementById("captchaForm");
+const captchaInput = document.getElementById("captchaInput");
+const captchaBtn = document.getElementById("captchaBtn");
+const captchaFeedback = document.getElementById("captchaFeedback");
+
+const almostModal = document.getElementById("almostModal");
+const almostContinueBtn = document.getElementById("almostContinueBtn");
+
+const loveOverlay = document.getElementById("loveOverlay");
+const heartsLayer = document.getElementById("heartsLayer");
 
 let isOpened = false;
+let isCaptchaPassed = false;
+let waitingFinalWord = false;
+let savedBasePhrase = "";
+
+function spawnAmbientSparkles() {
+    if (!ambientSparkles) return;
+    ambientSparkles.innerHTML = "";
+
+    for (let i = 0; i < 28; i++) {
+        const dot = document.createElement("span");
+        dot.className = "sparkle-dot";
+        const size = 2 + Math.random() * 4;
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.left = `${Math.random() * 100}%`;
+        dot.style.top = `${Math.random() * 100}%`;
+        dot.style.setProperty("--s-dur", `${3.2 + Math.random() * 4.5}s`);
+        dot.style.setProperty("--s-delay", `${Math.random() * 4}s`);
+        ambientSparkles.appendChild(dot);
+    }
+}
+
+spawnAmbientSparkles();
+
+function bindGifFallback(imgEl) {
+    if (!imgEl) return;
+    imgEl.addEventListener("error", () => {
+        const fallback = imgEl.dataset.fallback;
+        if (fallback && imgEl.getAttribute("src") !== fallback) {
+            imgEl.setAttribute("src", fallback);
+        }
+    });
+}
+
+bindGifFallback(jimGif);
+bindGifFallback(soCloseGif);
 
 if (
     backgroundVideo &&
@@ -22,6 +72,10 @@ if (backgroundMusic) {
     backgroundMusic.loop = true;
 }
 
+if (hint) {
+    hint.style.opacity = "0";
+}
+
 function playMusicImmediately() {
     if (!backgroundMusic) return;
     backgroundMusic.currentTime = 0;
@@ -31,24 +85,170 @@ function playMusicImmediately() {
     }
 }
 
-function notifyOpened() {
-    const params = new URLSearchParams(window.location.search);
-    const recipient = (params.get("to") || "unknown").trim().slice(0, 40);
+const baseLoveAnswers = [
+    "ман туро дуст медорам"
+];
 
-    const payload = JSON.stringify({
-        recipient,
-        openedAt: new Date().toISOString(),
-        page: window.location.pathname || "/",
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "",
-        platform: navigator.platform || ""
+const fullLoveAnswers = [
+    "ман туро дуст медорам ишкам"
+];
+
+function normalizeAnswer(value) {
+    return value
+        .trim()
+        .toLowerCase()
+        .replace(/ё/g, "е")
+        .replace(/ӯ/g, "у")
+        .replace(/қ/g, "к")
+        .replace(/[.,!?;:'"«»()—-]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function spawnHearts() {
+    if (!heartsLayer) return;
+    heartsLayer.innerHTML = "";
+
+    const symbols = ["❤", "💖", "✨", "🥂"];
+    for (let i = 0; i < 30; i++) {
+        const heart = document.createElement("span");
+        heart.className = "floating-heart";
+        heart.textContent = symbols[i % symbols.length];
+        heart.style.left = `${Math.random() * 100}%`;
+        heart.style.animationDelay = `${Math.random() * 0.9}s`;
+        heart.style.setProperty("--dur", `${2.1 + Math.random() * 1.5}s`);
+        heartsLayer.appendChild(heart);
+    }
+}
+
+function shakeCard(message) {
+    if (captchaCard) {
+        captchaCard.classList.remove("is-error");
+        void captchaCard.offsetWidth;
+        captchaCard.classList.add("is-error");
+    }
+
+    if (captchaFeedback) {
+        captchaFeedback.textContent = message;
+    }
+
+    if (captchaInput) {
+        captchaInput.focus();
+    }
+}
+
+function openAlmostModal(originalValue) {
+    waitingFinalWord = true;
+    savedBasePhrase = originalValue.trim();
+
+    if (captchaFeedback) {
+        captchaFeedback.textContent = "";
+    }
+    if (almostModal) {
+        almostModal.classList.remove("is-hidden");
+        void almostModal.offsetWidth;
+        almostModal.classList.add("is-visible");
+    }
+}
+
+if (almostContinueBtn) {
+    almostContinueBtn.addEventListener("click", () => {
+        if (almostModal) {
+            almostModal.classList.remove("is-visible");
+            window.setTimeout(() => {
+                almostModal.classList.add("is-hidden");
+            }, 300);
+        }
+
+        if (captchaCard) {
+            captchaCard.classList.remove("is-boosted");
+            void captchaCard.offsetWidth;
+            captchaCard.classList.add("is-boosted");
+        }
+
+        if (captchaTitle) {
+            captchaTitle.textContent = "Калимаи охирро илова кунед";
+        }
+        if (captchaBtn) {
+            captchaBtn.textContent = "Тасдиқ кардан";
+        }
+        if (captchaInput) {
+            const prefix = savedBasePhrase ? `${savedBasePhrase} ` : "";
+            captchaInput.value = prefix;
+            captchaInput.focus();
+            const len = captchaInput.value.length;
+            captchaInput.setSelectionRange(len, len);
+        }
     });
+}
 
-    fetch(TRACK_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: payload,
-        keepalive: true
-    }).catch(() => {});
+function handleCaptchaSuccess() {
+    if (isCaptchaPassed) return;
+    isCaptchaPassed = true;
+
+    if (captchaFeedback) {
+        captchaFeedback.textContent = "";
+    }
+
+    if (captchaCard) {
+        captchaCard.classList.add("is-hiding");
+    }
+
+    if (loveOverlay) {
+        loveOverlay.classList.remove("is-hidden");
+        loveOverlay.setAttribute("aria-hidden", "false");
+        void loveOverlay.offsetWidth;
+        loveOverlay.classList.add("is-visible");
+        spawnHearts();
+    }
+
+    window.setTimeout(() => {
+        if (captchaCard) {
+            captchaCard.classList.add("is-gone");
+        }
+        if (loveOverlay) {
+            loveOverlay.classList.remove("is-visible");
+        }
+
+        window.setTimeout(() => {
+            if (loveOverlay) {
+                loveOverlay.classList.add("is-hidden");
+                loveOverlay.setAttribute("aria-hidden", "true");
+            }
+            if (sealedLetter) {
+                sealedLetter.classList.remove("is-gone");
+            }
+            if (hint) {
+                hint.style.opacity = "1";
+            }
+        }, 600);
+    }, 3200);
+}
+
+if (captchaForm && captchaInput) {
+    captchaForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (isCaptchaPassed) return;
+
+        const rawValue = captchaInput.value;
+        const normalized = normalizeAnswer(rawValue);
+
+        if (fullLoveAnswers.includes(normalized)) {
+            handleCaptchaSuccess();
+            return;
+        }
+
+        if (baseLoveAnswers.includes(normalized)) {
+            openAlmostModal(rawValue);
+            return;
+        }
+
+        if (waitingFinalWord) {
+            shakeCard("Ҷавоб нопурра аст. Дубора санҷед.");
+        } else {
+            shakeCard("Ҷавоб нодуруст аст. Вебсайт кушода намешавад.");
+        }
+    });
 }
 
 function openLetter() {
@@ -56,7 +256,6 @@ function openLetter() {
     isOpened = true;
 
     playMusicImmediately();
-    notifyOpened();
 
     if (hint) {
         hint.style.opacity = "0";
