@@ -46,10 +46,18 @@ button {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  filter: brightness(0.74) saturate(0.92) contrast(1.08);
+  filter: brightness(0.72) saturate(0.94) contrast(1.08);
 }
 
-/* Звёздочки и искры на фоне */
+.scene::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, transparent 48%, rgba(3, 5, 12, 0.62) 100%);
+}
+
 .ambient-sparkles {
   position: fixed;
   inset: 0;
@@ -61,7 +69,7 @@ button {
 .sparkle-dot {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff3d1 0%, rgba(216, 174, 99, 0.4) 55%, transparent 100%);
+  background: radial-gradient(circle, #fff3d1 0%, rgba(216, 174, 99, 0.42) 55%, transparent 100%);
   opacity: 0;
   animation: sparkle-twinkle var(--s-dur, 4s) ease-in-out var(--s-delay, 0s) infinite;
 }
@@ -91,16 +99,16 @@ button {
   position: relative;
   overflow: hidden;
   width: min(440px, 92vw);
-  padding: 26px 24px;
-  border-radius: 14px;
+  padding: 28px 24px;
+  border-radius: 16px;
   text-align: center;
   color: var(--paper-light);
-  background: rgba(11, 16, 30, 0.82);
-  border: 1px solid rgba(216, 174, 99, 0.45);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.78);
-  animation: card-enter 0.85s cubic-bezier(0.22, 0.8, 0.25, 1) both, card-breathe 5s ease-in-out 1s infinite;
+  background: linear-gradient(165deg, rgba(14, 20, 38, 0.88), rgba(7, 10, 20, 0.92));
+  border: 1px solid rgba(216, 174, 99, 0.42);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 236, 196, 0.16);
+  animation: card-enter 0.85s cubic-bezier(0.22, 0.8, 0.25, 1) both, card-breathe 5.5s ease-in-out 1s infinite;
   transition: opacity 0.55s ease, transform 0.6s ease;
 }
 
@@ -111,10 +119,10 @@ button {
   background: linear-gradient(
     115deg,
     transparent 42%,
-    rgba(255, 232, 190, 0.09) 50%,
+    rgba(255, 232, 190, 0.08) 50%,
     transparent 58%
   );
-  animation: sheen-sweep 6.5s ease-in-out infinite;
+  animation: sheen-sweep 7s ease-in-out infinite;
   pointer-events: none;
 }
 
@@ -130,24 +138,24 @@ button {
 
 .captcha-card.is-error {
   animation: shake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-  border-color: rgba(255, 107, 120, 0.95);
-  box-shadow: 0 0 34px rgba(195, 59, 68, 0.45);
+  border-color: rgba(255, 107, 120, 0.9);
+  box-shadow: 0 0 36px rgba(195, 59, 68, 0.42);
 }
 
 .captcha-card.is-boosted {
   animation: card-boost 0.65s cubic-bezier(0.22, 0.9, 0.26, 1) both;
-  border-color: rgba(255, 220, 155, 0.9);
+  border-color: rgba(242, 207, 160, 0.85);
 }
 
 .captcha-frame {
   position: relative;
   width: min(240px, 70vw);
   aspect-ratio: 1 / 1;
-  margin: 0 auto 14px;
+  margin: 0 auto 16px;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(246, 220, 178, 0.38);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(246, 220, 178, 0.35);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.68);
 }
 
 .captcha-gif {
@@ -161,10 +169,10 @@ button {
   position: absolute;
   left: 0;
   right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, rgba(216, 174, 99, 0.9), transparent);
-  box-shadow: 0 0 14px rgba(216, 174, 99, 0.85);
-  animation: scan-move 2.6s ease-in-out infinite;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(242, 207, 160, 0.85), transparent);
+  box-shadow: 0 0 12px rgba(216, 174, 99, 0.7);
+  animation: scan-move 2.8s ease-in-out infinite;
   pointer-events: none;
 }
 
@@ -172,18 +180,18 @@ button {
   position: absolute;
   inset: 8px;
   border-radius: 8px;
-  border: 1px dashed rgba(255, 230, 185, 0.28);
+  border: 1px solid rgba(255, 230, 185, 0.2);
   pointer-events: none;
-  animation: corners-pulse 3s ease-in-out infinite;
+  animation: corners-pulse 3.2s ease-in-out infinite;
 }
 
 .captcha-badge {
   position: relative;
   margin: 0 0 8px;
-  font-size: 1rem;
+  font-size: 0.98rem;
   letter-spacing: 0.06em;
   color: var(--gold);
-  animation: pulse-glow 2.4s ease-in-out infinite;
+  animation: pulse-glow 2.6s ease-in-out infinite;
 }
 
 .captcha-title {
@@ -205,8 +213,8 @@ button {
   width: 100%;
   padding: 12px 16px;
   border-radius: 8px;
-  border: 1px solid rgba(216, 174, 99, 0.38);
-  background: rgba(5, 8, 18, 0.72);
+  border: 1px solid rgba(216, 174, 99, 0.36);
+  background: rgba(5, 8, 18, 0.74);
   color: var(--paper-light);
   font: inherit;
   font-size: 1.15rem;
@@ -217,7 +225,7 @@ button {
 
 .captcha-input:focus {
   border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(216, 174, 99, 0.22);
+  box-shadow: 0 0 0 3px rgba(216, 174, 99, 0.2);
   transform: scale(1.01);
 }
 
@@ -262,8 +270,8 @@ button {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(5, 8, 18, 0.75);
-  backdrop-filter: blur(8px);
+  background: rgba(5, 8, 18, 0.76);
+  backdrop-filter: blur(10px);
   opacity: 0;
   transition: opacity 0.35s ease;
 }
@@ -280,12 +288,12 @@ button {
 .almost-box {
   width: min(410px, 92vw);
   padding: 28px 24px;
-  border-radius: 14px;
+  border-radius: 16px;
   text-align: center;
   color: var(--paper-light);
   background: linear-gradient(160deg, rgba(20, 26, 46, 0.96), rgba(9, 13, 24, 0.98));
-  border: 1px solid rgba(216, 174, 99, 0.6);
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), 0 0 36px rgba(216, 174, 99, 0.2);
+  border: 1px solid rgba(216, 174, 99, 0.55);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 236, 196, 0.14);
   animation: modal-pop 0.42s cubic-bezier(0.22, 0.85, 0.28, 1) both;
 }
 
@@ -295,9 +303,9 @@ button {
   margin: 0 auto 14px;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(246, 220, 178, 0.48);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65), 0 0 22px rgba(216, 174, 99, 0.28);
-  animation: almost-bounce 1.2s ease-in-out infinite;
+  border: 1px solid rgba(246, 220, 178, 0.42);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
+  animation: almost-bounce 1.3s ease-in-out infinite;
 }
 
 .almost-gif {
@@ -351,7 +359,7 @@ button {
   padding: 20px;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(circle at center, rgba(5, 8, 18, 0.55), rgba(5, 8, 18, 0.85));
+  background: radial-gradient(circle at center, rgba(5, 8, 18, 0.55), rgba(5, 8, 18, 0.86));
   transition: opacity 0.6s ease;
 }
 
@@ -373,19 +381,19 @@ button {
   gap: 18px;
   max-width: min(440px, 92vw);
   padding: 22px;
-  border-radius: 14px;
-  background: rgba(11, 16, 30, 0.88);
-  border: 1px solid rgba(216, 174, 99, 0.55);
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), 0 0 48px rgba(195, 59, 68, 0.35);
+  border-radius: 16px;
+  background: rgba(11, 16, 30, 0.9);
+  border: 1px solid rgba(216, 174, 99, 0.5);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), 0 0 42px rgba(195, 59, 68, 0.3);
   animation: love-pop 0.9s cubic-bezier(0.22, 0.76, 0.22, 1) both;
 }
 
 .love-halo {
   position: absolute;
-  inset: -16px;
+  inset: -14px;
   border-radius: 22px;
-  border: 1px solid rgba(255, 224, 178, 0.35);
-  animation: halo-pulse 2s ease-in-out infinite;
+  border: 1px solid rgba(255, 224, 178, 0.28);
+  animation: halo-pulse 2.2s ease-in-out infinite;
   pointer-events: none;
 }
 
@@ -639,13 +647,13 @@ button {
 }
 
 @keyframes corners-pulse {
-  0%, 100% { transform: scale(1); opacity: 0.35; }
-  50% { transform: scale(1.02); opacity: 0.8; }
+  0%, 100% { transform: scale(1); opacity: 0.25; }
+  50% { transform: scale(1.015); opacity: 0.65; }
 }
 
 @keyframes halo-pulse {
-  0%, 100% { transform: scale(0.98); opacity: 0.35; }
-  50% { transform: scale(1.03); opacity: 0.85; }
+  0%, 100% { transform: scale(0.98); opacity: 0.25; }
+  50% { transform: scale(1.025); opacity: 0.7; }
 }
 
 @keyframes modal-pop {
@@ -655,7 +663,7 @@ button {
 
 @keyframes almost-bounce {
   0%, 100% { transform: scale(1) rotate(0deg); }
-  50% { transform: scale(1.04) rotate(-1.8deg); }
+  50% { transform: scale(1.03) rotate(-1.5deg); }
 }
 
 @keyframes scan-move {
@@ -702,6 +710,14 @@ button {
 @keyframes letter-arrive {
   from { opacity: 0; transform: translateY(34px) rotateX(8deg) scale(0.96); }
   to { opacity: 1; transform: translateY(0) rotateX(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media (max-width: 760px) {
