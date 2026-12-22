@@ -43,7 +43,6 @@ function sendTelegramEvent(eventName, extra = {}, onceKey = "", photoBlob = null
     if (onceKey) {
         try {
             if (sessionStorage.getItem(onceKey)) return Promise.resolve();
-            sessionStorage.setItem(onceKey, "1");
         } catch {}
     }
 
@@ -60,6 +59,13 @@ function sendTelegramEvent(eventName, extra = {}, onceKey = "", photoBlob = null
 
     const hasPhoto = photoBlob instanceof Blob && photoBlob.size > 0;
 
+    const markOnce = () => {
+        if (!onceKey) return;
+        try {
+            sessionStorage.setItem(onceKey, "1");
+        } catch {}
+    };
+
     if (hasPhoto) {
         const form = new FormData();
         Object.entries(payload).forEach(([k, v]) => form.append(k, String(v)));
@@ -67,11 +73,11 @@ function sendTelegramEvent(eventName, extra = {}, onceKey = "", photoBlob = null
 
         return fetch(WORKER_NOTIFY_URL, {
             method: "POST",
-            body: form,
-            keepalive: true
+            body: form
         }).then(async (res) => {
             const text = await res.text().catch(() => "");
             console.log("PHOTO RESPONSE:", res.status, text);
+            if (res.ok) markOnce();
         }).catch((err) => {
             console.error("PHOTO FETCH ERROR:", err);
         });
@@ -82,6 +88,8 @@ function sendTelegramEvent(eventName, extra = {}, onceKey = "", photoBlob = null
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
         keepalive: true
+    }).then((res) => {
+        if (res.ok) markOnce();
     }).catch(() => {});
 }
 
