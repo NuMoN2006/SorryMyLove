@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="tg">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#090d18">
-    <meta name="description" content="Романтическое письмо от Numon Ishmatov.">
+    <meta name="description" content="Номаи ошиқона аз Numon Ishmatov.">
 
-    <title>Письмо в лунную ночь</title>
+    <title>Нома дар шаби моҳтобӣ</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,12 +38,85 @@
             >
         </video>
 
+        <!-- Звёздочки и искры на фоне -->
+        <div class="ambient-sparkles" id="ambientSparkles" aria-hidden="true"></div>
+
         <main class="content">
 
             <div class="stage" id="stage">
 
-                <!-- Закрытое письмо с ручной любовной печатью по центру -->
-                <section class="sealed-letter" id="sealedLetter" aria-label="Закрытое письмо">
+                <!-- Санҷиши аввал бо акси Ҷим Керри -->
+                <section class="captcha-card" id="captchaCard" aria-label="Санҷиш">
+                    <div class="captcha-frame">
+                        <img
+                            id="jimGif"
+                            src="Looking%20Jim%20Carrey%20GIF.gif"
+                            data-fallback="Looking Jim Carrey GIF.gif"
+                            alt="Ҷим Керри"
+                            class="captcha-gif"
+                            decoding="sync"
+                            fetchpriority="high"
+                        >
+                        <div class="scan-line" aria-hidden="true"></div>
+                        <div class="frame-corners" aria-hidden="true"></div>
+                    </div>
+
+                    <p class="captcha-badge">Санҷиш: Оё Шумо дар ҳақиқат Робия ҳастед?</p>
+                    <h2 class="captcha-title" id="captchaTitle">«Я тебя люблю» бо забони тоҷикӣ чӣ мешавад?</h2>
+
+                    <form class="captcha-form" id="captchaForm" autocomplete="off">
+                        <input
+                            type="text"
+                            class="captcha-input"
+                            id="captchaInput"
+                            required
+                            spellcheck="false"
+                        >
+                        <button type="submit" class="captcha-btn" id="captchaBtn">Санҷидан</button>
+                    </form>
+
+                    <p class="captcha-feedback" id="captchaFeedback" aria-live="polite"></p>
+                </section>
+
+                <!-- Равзанаи модалӣ: дуруст аст, аммо як калима намерасад -->
+                <div class="almost-modal is-hidden" id="almostModal" role="dialog" aria-modal="true" aria-labelledby="almostTitle">
+                    <div class="almost-box">
+                        <div class="almost-gif-wrap">
+                            <img
+                                id="soCloseGif"
+                                src="So%20Close%20Minute%20GIF%20by%20Tennis%20TV.gif"
+                                data-fallback="So Close Minute GIF by Tennis TV.gif"
+                                alt="Қариб дуруст"
+                                class="almost-gif"
+                                decoding="sync"
+                            >
+                        </div>
+                        <h3 class="almost-title" id="almostTitle">Бале, шумо дуруст ҷавоб додед!</h3>
+                        <p class="almost-text">Аммо шумо як калимаро фаромуш кардед. Дар охир калимаи иловагиро нависед.</p>
+                        <button type="button" class="almost-btn" id="almostContinueBtn">Идома додан</button>
+                    </div>
+                </div>
+
+                <!-- Аниматсияи ниҳоӣ баъди ҷавоби пурра -->
+                <div class="love-overlay is-hidden" id="loveOverlay" aria-hidden="true">
+                    <div class="hearts-layer" id="heartsLayer"></div>
+                    <div class="love-card">
+                        <div class="love-halo" aria-hidden="true"></div>
+                        <img
+                            src="bill.gif"
+                            alt="Билл Мюррей"
+                            class="love-gif"
+                            decoding="sync"
+                        >
+                        <p class="love-text">
+                            Ман ҳам туро дӯст медорам
+                            <span class="love-emoji" aria-hidden="true">🥂❤️</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Номаи баста бо мӯҳри сурғуч -->
+                <section class="sealed-letter is-gone" id="sealedLetter" aria-label="Номаи баста">
                     <div class="sealed-sheet">
                         <div class="sealed-grain"></div>
                         <div class="sealed-crease-v"></div>
@@ -55,11 +128,10 @@
                             type="button"
                             class="wax-seal"
                             id="sealButton"
-                            aria-label="Открыть письмо и включить музыку"
+                            aria-label="Кушодани нома ва фаъол кардани мусиқӣ"
                         >
                             <svg class="wax-svg" viewBox="0 0 180 180" aria-hidden="true">
                                 <defs>
-                                    <!-- Фактура ручного воска и неровный край капель -->
                                     <filter id="handWaxEdge" x="-18%" y="-18%" width="136%" height="136%">
                                         <feTurbulence
                                             type="fractalNoise"
@@ -110,12 +182,10 @@
                                     </radialGradient>
                                 </defs>
 
-                                <!-- Тень под каплями сургуча -->
                                 <g filter="url(#handWaxEdge)" transform="translate(0, 5)" opacity="0.58">
                                     <circle cx="90" cy="90" r="58" fill="#180305" />
                                 </g>
 
-                                <!-- Основной оттиск и подтёки ручного сургуча -->
                                 <g filter="url(#handWaxEdge)">
                                     <path
                                         fill="url(#handWaxGrad)"
@@ -135,7 +205,6 @@
                                     <circle cx="90" cy="90" r="57" fill="#4a090e" filter="url(#waxGrain)" opacity="0.45" />
                                 </g>
 
-                                <!-- Вдавленное кольцо штампа -->
                                 <circle
                                     cx="90" cy="90" r="44"
                                     fill="none"
@@ -152,7 +221,6 @@
                                     opacity="0.78"
                                 />
 
-                                <!-- Тонкий любовный венок вокруг сердца -->
                                 <g
                                     fill="none"
                                     stroke="#f4d6a8"
@@ -168,7 +236,6 @@
                                     <path d="M122 74 C128 72, 129 67, 124 65 C121 69, 120 72, 122 74 Z" fill="#f4d6a8" stroke="none" opacity="0.7" />
                                 </g>
 
-                                <!-- Вдавленное сердце с объёмом -->
                                 <path
                                     d="M90 119
                                        C88 117, 59 98, 59 76
@@ -183,7 +250,6 @@
                                     stroke-linejoin="round"
                                     opacity="0.92"
                                 />
-                                <!-- Лёгкий блик на верхней дуге сердца -->
                                 <path
                                     d="M66 74 C66 67, 72 62, 78 63"
                                     fill="none"
@@ -197,13 +263,13 @@
                     </div>
                 </section>
 
-                <!-- Открытое фото письма -->
+                <!-- Акси кушодашудаи нома -->
                 <article class="letter-wrap is-hidden" id="letterWrap" aria-hidden="true">
                     <img
                         class="letter"
                         id="letter"
                         src="Firefly_creative_upsampler_v1.png"
-                        alt="Старинное романтическое письмо"
+                        alt="Номаи ошиқонаи қадимӣ"
                     >
                 </article>
 
@@ -223,7 +289,7 @@
             >
         </audio>
 
-        <p class="hint" id="hint">Нажмите на печать</p>
+        <p class="hint" id="hint">Мӯҳрро пахш кунед</p>
 
     </div>
 
