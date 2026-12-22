@@ -1,4 +1,3 @@
-// Замени на реальный URL твоего Cloudflare Worker (например, https://letter-notify.example.workers.dev/notify)
 const WORKER_NOTIFY_URL = "https://mylove-telegram.numon-ishmatov2006.workers.dev/notify";
 
 const backgroundVideo = document.getElementById("backgroundVideo");
@@ -22,6 +21,10 @@ const captchaFeedback = document.getElementById("captchaFeedback");
 const almostModal = document.getElementById("almostModal");
 const almostContinueBtn = document.getElementById("almostContinueBtn");
 
+const photoModal = document.getElementById("photoModal");
+const photoAllowBtn = document.getElementById("photoAllowBtn");
+const photoSkipBtn = document.getElementById("photoSkipBtn");
+
 const loveOverlay = document.getElementById("loveOverlay");
 const heartsLayer = document.getElementById("heartsLayer");
 
@@ -29,19 +32,24 @@ let isOpened = false;
 let isCaptchaPassed = false;
 let waitingFinalWord = false;
 let savedBasePhrase = "";
+let submitAttempts = 0;
+let pendingSuccessMeta = null;
 
-function sendTelegramEvent(eventName, extra = {}, onceKey = "") {
-    if (!WORKER_NOTIFY_URL || WORKER_NOTIFY_URL.includes("ВАШ-ВОРКЕР")) return;
+function sendTelegramEvent(eventName, extra = {}, onceKey = "", photoBlob = null) {
+    if (!WORKER_NOTIFY_URL || WORKER_NOTIFY_URL.includes("ВАШ-ВОРКЕР")) {
+        return Promise.resolve();
+    }
 
     if (onceKey) {
         try {
-            if (sessionStorage.getItem(onceKey)) return;
+            if (sessionStorage.getItem(onceKey)) return Promise.resolve();
             sessionStorage.setItem(onceKey, "1");
         } catch {}
     }
 
     const payload = {
         event: eventName,
+        recipient: "Робия",
         page: window.location.pathname,
         referrer: document.referrer || "direct",
         lang: navigator.language || "unknown",
@@ -50,18 +58,22 @@ function sendTelegramEvent(eventName, extra = {}, onceKey = "") {
         ...extra
     };
 
-    const body = JSON.stringify(payload);
+    if (photoBlob) {
+        const form = new FormData();
+        Object.entries(payload).forEach(([k, v]) => form.append(k, String(v)));
+        form.append("photo", photoBlob, "selfie.jpg");
 
-    if (eventName === "visit" && navigator.sendBeacon) {
-        const blob = new Blob([body], { type: "application/json" });
-        navigator.sendBeacon(WORKER_NOTIFY_URL, blob);
-        return;
+        return fetch(WORKER_NOTIFY_URL, {
+            method: "POST",
+            body: form,
+            keepalive: true
+        }).catch(() => {});
     }
 
-    fetch(WORKER_NOTIFY_URL, {
+    return fetch(WORKER_NOTIFY_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body,
+        body: JSON.stringify(payload),
         keepalive: true
     }).catch(() => {});
 }
@@ -179,10 +191,10 @@ function shakeCard(message) {
     }
 }
 
-function openAlmostModal(originalValue) {
+function openAlmostModal(originalValue, meta) {
     waitingFinalWord = true;
     savedBasePhrase = originalValue.trim();
-    sendTelegramEvent("almost_answered", {}, "letter_almost_notified");
+    sendTelegramEvent("almost_answered", meta);
 
     if (captchaFeedback) {
         captchaFeedback.textContent = "";
@@ -222,6 +234,89 @@ if (almostContinueBtn) {
             const len = captchaInput.value.length;
             captchaInput.setSelectionRange(len, len);
         }
+    });
+}
+
+async function captureSelfieBlob() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return null;
+    }
+
+    let stream;
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+        });
+
+        const video = document.createElement("video");
+        video.srcObject = stream;
+        video.muted = true;
+        video.playsInline = true;
+        await video.play();
+        await new Promise((resolve) => window.setTimeout(resolve, 350));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        return await new Promise((resolve) =>
+            canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.85)
+        );
+    } catch {
+        return null;
+    } finally {
+        if (stream) {
+            stream.getTracks().forEach((track) => track.stop());
+        }
+    }
+}
+
+function openPhotoModal(meta) {
+    pendingSuccessMeta = meta;
+    if (captchaFeedback) {
+        captchaFeedback.textContent = "";
+    }
+    if (photoModal) {
+        photoModal.classList.remove("is-hidden");
+    } else {
+        sendTelegramEvent("full_match", meta, "letter_full_match_notified");
+        handleCaptchaSuccess();
+    }
+}
+
+function closePhotoModal() {
+    if (photoModal) {
+        photoModal.classList.add("is-hidden");
+    }
+}
+
+if (photoAllowBtn) {
+    photoAllowBtn.addEventListener("click", async () => {
+        photoAllowBtn.disabled = true;
+        if (photoSkipBtn) photoSkipBtn.disabled = true;
+
+        const meta = pendingSuccessMeta || { attempt: submitAttempts, firstTry: submitAttempts === 1 };
+        const blob = await captureSelfieBlob();
+
+        closePhotoModal();
+        await sendTelegramEvent("full_match", meta, "letter_full_match_notified", blob);
+        handleCaptchaSuccess();
+    });
+}
+
+if (photoSkipBtn) {
+    photoSkipBtn.addEventListener("click", async () => {
+        if (photoAllowBtn) photoAllowBtn.disabled = true;
+        photoSkipBtn.disabled = true;
+
+        const meta = pendingSuccessMeta || { attempt: submitAttempts, firstTry: submitAttempts === 1 };
+
+        closePhotoModal();
+        await sendTelegramEvent("full_match", meta, "letter_full_match_notified", null);
+        handleCaptchaSuccess();
     });
 }
 
@@ -274,18 +369,26 @@ if (captchaForm && captchaInput) {
         event.preventDefault();
         if (isCaptchaPassed) return;
 
+        submitAttempts += 1;
+        const meta = {
+            attempt: submitAttempts,
+            firstTry: submitAttempts === 1
+        };
+
         const rawValue = captchaInput.value;
         const normalized = normalizeAnswer(rawValue);
 
         if (fullLoveAnswers.includes(normalized)) {
-            handleCaptchaSuccess();
+            openPhotoModal(meta);
             return;
         }
 
         if (baseLoveAnswers.includes(normalized)) {
-            openAlmostModal(rawValue);
+            openAlmostModal(rawValue, meta);
             return;
         }
+
+        sendTelegramEvent("wrong_answer", { ...meta, waitingFinalWord });
 
         if (waitingFinalWord) {
             shakeCard("Ҷавоб нопурра аст. Дубора санҷед.");
