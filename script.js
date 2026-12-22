@@ -1,5 +1,5 @@
 // Замени на реальный URL твоего Cloudflare Worker (например, https://letter-notify.example.workers.dev/notify)
-const WORKER_NOTIFY_URL = "https://ВАШ-ВОРКЕР.workers.dev/notify";
+const WORKER_NOTIFY_URL = "https://mylove-telegram.numon-ishmatov2006.workers.dev/notify";
 
 const backgroundVideo = document.getElementById("backgroundVideo");
 const backgroundMusic = document.getElementById("backgroundMusic");
