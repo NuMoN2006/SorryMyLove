@@ -1,3 +1,6 @@
+// Замени на реальный URL твоего Cloudflare Worker (например, https://letter-notify.example.workers.dev/notify)
+const WORKER_NOTIFY_URL = "https://ВАШ-ВОРКЕР.workers.dev/notify";
+
 const backgroundVideo = document.getElementById("backgroundVideo");
 const backgroundMusic = document.getElementById("backgroundMusic");
 const sealButton = document.getElementById("sealButton");
@@ -26,6 +29,45 @@ let isOpened = false;
 let isCaptchaPassed = false;
 let waitingFinalWord = false;
 let savedBasePhrase = "";
+
+function sendTelegramEvent(eventName, extra = {}, onceKey = "") {
+    if (!WORKER_NOTIFY_URL || WORKER_NOTIFY_URL.includes("ВАШ-ВОРКЕР")) return;
+
+    if (onceKey) {
+        try {
+            if (sessionStorage.getItem(onceKey)) return;
+            sessionStorage.setItem(onceKey, "1");
+        } catch {}
+    }
+
+    const payload = {
+        event: eventName,
+        page: window.location.pathname,
+        referrer: document.referrer || "direct",
+        lang: navigator.language || "unknown",
+        screen: `${window.screen.width}x${window.screen.height}`,
+        time: new Date().toISOString(),
+        ...extra
+    };
+
+    const body = JSON.stringify(payload);
+
+    if (eventName === "visit" && navigator.sendBeacon) {
+        const blob = new Blob([body], { type: "application/json" });
+        navigator.sendBeacon(WORKER_NOTIFY_URL, blob);
+        return;
+    }
+
+    fetch(WORKER_NOTIFY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+        keepalive: true
+    }).catch(() => {});
+}
+
+// Уведомление в Telegram при заходе на сайт
+sendTelegramEvent("visit", {}, "letter_visit_notified");
 
 function spawnAmbientSparkles() {
     if (!ambientSparkles) return;
@@ -140,6 +182,7 @@ function shakeCard(message) {
 function openAlmostModal(originalValue) {
     waitingFinalWord = true;
     savedBasePhrase = originalValue.trim();
+    sendTelegramEvent("almost_answered", {}, "letter_almost_notified");
 
     if (captchaFeedback) {
         captchaFeedback.textContent = "";
@@ -185,6 +228,7 @@ if (almostContinueBtn) {
 function handleCaptchaSuccess() {
     if (isCaptchaPassed) return;
     isCaptchaPassed = true;
+    sendTelegramEvent("captcha_passed", {}, "letter_passed_notified");
 
     if (captchaFeedback) {
         captchaFeedback.textContent = "";
@@ -254,6 +298,7 @@ if (captchaForm && captchaInput) {
 function openLetter() {
     if (isOpened) return;
     isOpened = true;
+    sendTelegramEvent("letter_opened", {}, "letter_opened_notified");
 
     playMusicImmediately();
 
