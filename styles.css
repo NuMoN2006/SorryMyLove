@@ -347,6 +347,46 @@ button {
 }
 
 /* ======================================
+   РАВЗАНАИ ИХТИЁРӢ БАРОИ АКС
+   ====================================== */
+
+.photo-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 26;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 8, 18, 0.78);
+  backdrop-filter: blur(10px);
+}
+
+.photo-modal.is-hidden {
+  display: none;
+}
+
+.photo-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.photo-skip-btn {
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1px solid rgba(216, 174, 99, 0.4);
+  background: transparent;
+  color: var(--paper-light);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.photo-skip-btn:hover {
+  background: rgba(216, 174, 99, 0.12);
+  border-color: rgba(216, 174, 99, 0.72);
+}
+
+/* ======================================
    ОВЕРЛЕЙ "МАН ҲАМ ТУРО ДӮСТ МЕДОРАМ"
    ====================================== */
 
